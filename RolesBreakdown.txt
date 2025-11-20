@@ -1,0 +1,56 @@
+==================================================
+# ROLE: USER (The Consumer)
+==================================================
+
+1. DOCUMENTATION & SEARCH
+   - Allowed Search Scope: Queries only run against documents belonging to **public projects** (FR10).
+   - Allowed Actions: Can use all AI Core Functions (Search, Read, Match, Analyze, Compare) only on the accessible content.
+   - Hierarchy View: Can see the full hierarchy but **private projects** (e.g., CREDIT) will be marked with a padlock/restricted icon.
+   - Citation Generation: Can view citations from public project documents (FR8).
+
+2. ACCESS RESTRICTION HANDLING
+   - Private Project Interaction (FR11): If a query matches private content, the system must enforce:
+     > "This project is restricted. Contact your supervisor."
+   - Access Request Submission (FR15): Can submit a request for a restricted project via the Access Request Modal.
+
+3. ROLE MANAGEMENT
+   - None: A USER cannot assign, revoke, or change any roles.
+
+
+==================================================
+# ROLE: SUPERVISOR (The Management Role)
+==================================================
+
+1. DOCUMENTATION & SEARCH
+   - Full Search Scope: Can perform all queries against **ALL projects** (public + private). The Metadata Filter is bypassed or set to retrieve everything.
+   - Full Content Access: The LLM is permitted to generate answers from private project content, as the role is authorized.
+
+2. ACCESS REQUEST WORKFLOW MANAGEMENT (Primary Unique Function)
+   - Request Review (FR16): Views a dedicated dashboard listing all PENDING access requests.
+   - Actionable Decisions: For each request, the Supervisor selects:
+     - **Approve Permanent (FR18):** Status $\rightarrow$ APPROVED, access\_type='PERMANENT', expires\_at=NULL. (Logs transaction NFR11).
+     - **Approve Temporary (FR17):** Status $\rightarrow$ APPROVED, calculates `expires_at`. Triggers the **"Time Bomb"** (delayed BullMQ job). (Logs transaction NFR11).
+     - **Reject (FR16):** Status $\rightarrow$ REJECTED. (Logs transaction NFR11).
+
+3. ROLE MANAGEMENT
+   - Limited Scope: A SUPERVISOR **CANNOT** assign or revoke the ADMIN or SUPERVISOR roles (FR14 Constraint).
+   - Primary authority is project access grant (FR17/FR18).
+
+
+==================================================
+# ROLE: ADMIN (Content & System Management)
+==================================================
+
+1. DOCUMENT MANAGEMENT & AI
+   - Upload/Modify Documents (FR4, FR13): Has the interface to upload new documentation and link them to their correct project.
+   - Trigger Ingestion (NFR6): Triggers the background process (BullMQ Worker) for chunking and creating vector embeddings.
+   - Run All AI Core Functions (FR5): Can perform complex queries against ALL content.
+
+2. PROJECT VISIBILITY CONTROL
+   - Change Visibility Flag (FR13): Has a management screen to instantly change any project's visibility between **public** and **private**.
+
+3. ROLE MANAGEMENT (FR14)
+   - Full Role Assignment: Can assign or revoke any of the three roles to any user (USER, SUPERVISOR, ADMIN).
+
+4. ACCESS REQUEST WORKFLOW OVERSIGHT
+   - **Universal Approval Authority:** Has access to the Supervisor Panel UI and can perform **all functions** listed under the SUPERVISOR role (FR16, FR17, FR18, FR19).

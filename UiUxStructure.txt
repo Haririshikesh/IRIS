@@ -1,0 +1,100 @@
+==============================================
+IRIS APPLICATION UI/UX STRUCTURE SPECIFICATION
+==============================================
+
+1. PRE-LOGIN: AUTHENTICATION (STANDARD VIEW)
+--------------------------------------------
+View: Dedicated Login Screen.
+Action: User enters credentials (Email/Password or SSO).
+Result: Initial Role Check (FR9) determines navigation and content filtering.
+
+---
+
+2. POST-LOGIN: THE MAIN DASHBOARD LAYOUT
+----------------------------------------
+Layout: Persistent Header (Top) and Two-Column Layout (Sidebar | Content).
+
+2.1. THE PERSISTENT HEADER
+Element: App Logo/Name
+Position: Top Left
+Functionality: IRIS (Application Branding)
+
+Element: User Profile/Role
+Position: Top Right
+Functionality: Displays Name, Email, and Current Role (USER, SUPERVISOR, or ADMIN). Contains Logout button.
+
+---
+
+2.2. THE MAIN CONTENT & NAVIGATION SIDEBAR
+Governed entirely by the user's role.
+
+---
+
+3. NAVIGATION SIDEBAR (ROLE-SENSITIVE)
+--------------------------------------
+Navigation Item: AI Search Bar
+Function: Primary input for all RAG queries.
+Visibility: ALL (Always visible for quick access - FR5, FR6)
+
+1. Organization Tree
+Function: Visual representation of the Dept -> Team -> Project hierarchy. Enforces visibility rules: Private projects are marked 🔒 Restricted for the USER role.
+Visibility: ALL (FR1, FR10, FR12)
+
+2. Project Detail View
+Function: Placeholder until a project is selected. Displays documentation when a project is clicked.
+Visibility: ALL (FR4, FR10, FR12)
+
+3. Access Management Panel
+Function: Consolidated view for request handling and role assignment.
+Visibility: SUPERVISOR, ADMIN
+
+4. Admin Control Panel
+Function: System-wide configuration tools (Visibility, Hierarchy).
+Visibility: ADMIN only
+
+---
+
+4. MAIN CONTENT AREA VIEWS (DYNAMICALLY RENDERED)
+-------------------------------------------------
+
+4.1. 🏠 DEFAULT VIEW: AI SEARCH & CHAT
+Role Visibility: ALL
+Content: The primary Chat Interface.
+Function: User submits queries (natural language or project name).
+Output: LLM response with Citations (FR8).
+Security: Enforced via Metadata Filtering (NFR1). If a USER matches private content, output is the Restricted Access Message (FR11).
+
+4.2. 📂 PROJECT DETAIL VIEW
+Role Visibility: ALL (if permitted)
+Triggered: By clicking an accessible project node in the Organization Tree.
+Content: Tabbed view displaying documentation components (Functional Flow, SOP, Architecture, etc. - FR2).
+Security: If a USER clicks a 🔒 Restricted project, a modal appears for Access Request Submission (FR15).
+
+4.3. 🚨 ACCESS MANAGEMENT PANEL
+Role Visibility: SUPERVISOR, ADMIN
+Section: Access Request Dashboard
+Role: SUPERVISOR, ADMIN
+Content & Functionality: Pending Requests Table. Actions: [Approve Permanent], [Approve Temporary (with duration)], [Reject]. (FR16, FR17, FR18)
+
+Section: User Access List
+Role: SUPERVISOR
+Content & Functionality: Shows only USERS they oversee. Action: Grant/Revoke Temporary Access (limited scope).
+
+Section: User Access List (Full)
+Role: ADMIN
+Content & Functionality: Shows ALL users. Action: Grant/Revoke All Roles (USER, SUPERVISOR, ADMIN - FR14).
+
+4.4. ⚙️ ADMIN CONTROL PANEL
+Role Visibility: ADMIN Only
+
+Section: Project & Visibility Config
+Content & Functionality: Table of all projects. Actions: Toggle Visibility Flag (Public/Private - FR13).
+
+Section: Hierarchy Management
+Content & Functionality: Forms/Tables to add/edit Departments, Teams, Sub-Teams, and Projects. (FR1)
+
+Section: Document Ingestion
+Content & Functionality: Upload interface for documents linked to projects. Triggers the BullMQ Ingestion Queue (NFR6).
+
+Section: Audit Logs
+Content & Functionality: Chronological record of critical system events (Role Changes, Approvals, Visibility updates). (NFR11)

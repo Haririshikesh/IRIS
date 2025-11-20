@@ -1,0 +1,58 @@
+================================================================================
+Intelligent Retrieval and Information System REQUIREMENTS
+================================================================================
+
+*** FUNCTIONAL REQUIREMENTS (FR) ***
+
+1. ORGANIZATIONAL HIERARCHY
+---------------------------
+FR1: Hierarchy Storage: The system must store and maintain the 4-level organizational hierarchy (Department -> Team -> Sub-Team -> Project).
+FR2: Project Ownership: A project must belong to only one Sub-Team or Team.
+
+2. DOCUMENTATION MANAGEMENT & AI CAPABILITIES
+----------------------------------------------
+FR4: Document Storage: The system must store various documentation components (Functional Flow, API list, SOP, Architecture diagrams, etc.) linked to a specific project.
+FR5: AI Core Functions: The system must support Search, Read, Match, Analyze, Compare, and Suggest relevant projects based on user queries.
+FR6: Query Interpretation: The AI must detect the query type (project, team, functionality, flow) and identify relevant teams/projects/document flows even without explicit naming.
+FR7: Contextual Search: The AI's response must be based *only* on the documents stored within the system (Retrieval-Augmented Generation - RAG).
+FR8: Citation Generation: The AI's response must include citations/sources linking back to the original document chunks (evidence).
+
+3. ROLE-BASED ACCESS CONTROL (RBAC) & VISIBILITY
+-------------------------------------------------
+FR9: Role Definition: Define and enforce three system roles: USER, SUPERVISOR, and ADMIN.
+FR10: Default Visibility (USER): The USER role must only see and search public projects (private projects are hidden).
+FR11: Restricted Access Message: If a USER's search query matches restricted content, the system must display the fixed message: "This project is restricted. Contact your supervisor."
+FR12: Full Visibility (Supervisor/Admin): SUPERVISOR and ADMIN roles must see and search all projects (public + private).
+FR13: Visibility Flag Management: The ADMIN role must be able to modify a project's visibility flag (public/private).
+FR14: Role Management: ADMINs can assign/revoke all roles (USER, SUPERVISOR, ADMIN).
+
+4. ACCESS REQUEST WORKFLOW
+---------------------------
+FR15: Access Request Submission: The system must allow a USER to submit a request for access to a restricted (private) project.
+FR16: Supervisor Review: The SUPERVISOR must receive the request and be able to Approve or Reject it.
+FR17: Temporary Access Grant: The SUPERVISOR must be able to grant temporary access (default 1 week or custom duration).
+FR18: Permanent Access Grant: The SUPERVISOR must be able to grant permanent access (no expiration).
+FR19: Automated Revocation: The system must automatically revoke (expire) temporary access grants when the duration passes (BullMQ Worker).
+
+*** NON-FUNCTIONAL REQUIREMENTS (NFR) ***
+
+1. SECURITY & COMPLIANCE
+-------------------------
+NFR1: Data Leak Prevention (Core Security): The LLM/RAG system must never generate answers or leak details from private project content if the user's role does not permit it (enforced via Metadata Filtering).
+NFR2: RBAC Enforcement: Access control must be strictly enforced at the data/vector layer (not just the UI).
+NFR3: Data Integrity: The core data (hierarchy, users, permissions) must adhere to ACID properties (PostgreSQL).
+NFR4: Sensitive Detail Protection: Users cannot view sensitive details (like API keys) even if they have basic access to the project.
+
+2. PERFORMANCE & SCALABILITY
+-----------------------------
+NFR5: Responsiveness: AI query response time should be < 5 seconds (RAG) or < 1.5 seconds (metadata lookups).
+NFR6: Asynchronous Processing: Heavy tasks (Document Ingestion/Embedding, Expiry Revocation, Notifications) must be processed asynchronously using a queue (BullMQ/Redis).
+NFR7: Caching: The system must cache frequently accessed, static data (Hierarchy Tree) using Redis to reduce database load.
+
+3. ARCHITECTURAL & DEVELOPMENT
+-------------------------------
+NFR9: Reliability: The system must maintain state and ensure tasks are completed even after server restarts (Postgres persistence and BullMQ/Redis persistence).
+NFR10: Technology Stack Compliance: System must use Angular, Node.js/Express (TypeScript), PostgreSQL, Redis Stack, and LangChain.
+NFR11: Auditing & Compliance: All critical actions (Role Assignment, Visibility Change, Access Approval/Rejection, Upload/Deletion) must be logged with User ID, Timestamp, and Action Details (Postgres Audit Log table).
+
+================================================================================
